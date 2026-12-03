@@ -47,9 +47,8 @@ public record EnchantmentPatches(List<HolderSet<Enchantment>> elements, Enchantm
     }
 
     public boolean matchEnchantment(Holder<Enchantment> enchantment) {
-        if (!(this.elements.isEmpty() || this.elements.stream().allMatch(holders -> holders.size() <= 0)))
-            return this.elements.stream().anyMatch(holders -> holders.contains(enchantment));
-        return true;
+        if (this.elements.isEmpty()) return true;
+        return this.elements.stream().anyMatch(holders -> holders.contains(enchantment));
     }
 
     public static Products.P3<RecordCodecBuilder.Mu<EnchantmentPatches>, EnchantmentOverrides, List<EnchantmentPatchGenerator>, Integer> additionalDetails(RecordCodecBuilder.Instance<EnchantmentPatches> instance) {

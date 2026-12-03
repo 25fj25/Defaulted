@@ -35,7 +35,8 @@ public record ItemPatches(List<HolderSet<Item>> elements, List<PatchGenerator> g
 
     private static ItemPatches createLegacy(HolderSet<Item> holders, List<HolderSet<Item>> tags, List<PatchGenerator> patchGenerators, DataComponentPatch dataComponentPatch, Integer integer) {
         List<HolderSet<Item>> items = new ArrayList<>(tags);
-        items.add(holders);
+        boolean noDirectItems = holders instanceof HolderSet.Direct<Item> && holders.size() == 0;
+        if (!noDirectItems) items.add(holders);
         return new ItemPatches(items, patchGenerators, dataComponentPatch, integer);
     }
 
@@ -68,11 +69,9 @@ public record ItemPatches(List<HolderSet<Item>> elements, List<PatchGenerator> g
 
     @SuppressWarnings("deprecation")
     public boolean matchItem(Item item) {
-        if (!(this.elements.isEmpty() || this.elements.stream().allMatch(holders -> holders.size() <= 0))) {
-            Holder<Item> itemHolder = item.builtInRegistryHolder();
-            return this.elements.stream().anyMatch(holders -> holders.contains(itemHolder));
-        }
-        return true;
+        if (this.elements.isEmpty()) return true;
+        Holder<Item> itemHolder = item.builtInRegistryHolder();
+        return this.elements.stream().anyMatch(holders -> holders.contains(itemHolder));
     }
 
     public static Products.P3<RecordCodecBuilder.Mu<ItemPatches>, List<PatchGenerator>, DataComponentPatch, Integer> additionalDetails(RecordCodecBuilder.Instance<ItemPatches> instance) {
